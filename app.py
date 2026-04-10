@@ -4,8 +4,7 @@ import os
 
 app = Flask(__name__)
 
-# --- AI MODEL LOADING ---
-# Ensure you have run your training script first to create these files
+# --- Load AI Models ---
 MODEL_PATH = 'nivaran_model.pkl'
 VECTORIZER_PATH = 'vectorizer.pkl'
 
@@ -15,9 +14,9 @@ if os.path.exists(MODEL_PATH) and os.path.exists(VECTORIZER_PATH):
 else:
     model = None
     vectorizer = None
-    print("WARNING: Model files not found. Please run your training script first.")
+    print("Warning: Model files not found. Run train_model.py first!")
 
-# Temporary storage for grievances (In production, use MySQL)
+# --- Temporary Storage (Resets when app restarts) ---
 grievances_list = []
 
 @app.route('/')
@@ -28,29 +27,21 @@ def index():
 def submit():
     complaint_text = request.form.get('complaint')
     
-    if not complaint_text:
-        return redirect(url_for('index'))
-
-    # AI LOGIC: Predict Priority
-    if model and vectorizer:
+    if complaint_text and model and vectorizer:
+        # AI Logic: Predict Priority based on keywords
         transformed_text = vectorizer.transform([complaint_text])
-        prediction = model.predict(transformed_text)[0] # Returns 'High', 'Medium', or 'Low'
-    else:
-        prediction = "Pending AI Analysis"
-
-    # Save to our local list
-    grievances_list.append({
-        'text': complaint_text,
-        'priority': prediction
-    })
+        prediction = model.predict(transformed_text)[0]
+        
+        grievances_list.append({
+            'text': complaint_text,
+            'priority': prediction
+        })
     
     return redirect(url_for('dashboard'))
 
 @app.route('/dashboard')
 def dashboard():
-    # Sort: Show 'High' priority at the top
-    sorted_grievances = sorted(grievances_list, key=lambda x: x['priority'] == 'High', reverse=True)
-    return render_template('dashboard.html', complaints=sorted_grievances)
-
+    # We only need to send the list of grievances now
+    return render_template('dashboard.html', complaints=grievances_list)
 if __name__ == '__main__':
     app.run(debug=True)

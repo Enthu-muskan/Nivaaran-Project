@@ -5,54 +5,67 @@
     <title>NIVAARAN | Admin Dashboard</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        body { background-color: #f8f9fa; }
-        .navbar { background: #2d3748; }
-        .badge-High { background-color: #e53e3e !important; }
-        .badge-Medium { background-color: #ed8936 !important; }
-        .badge-Low { background-color: #48bb78 !important; }
-        .table-container { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        body { background-color: #f4f7f6; font-family: 'Segoe UI', sans-serif; }
+        .card { border: none; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .badge-High { background-color: #dc3545 !important; }
+        .badge-Medium { background-color: #ffc107 !important; color: black; }
+        .badge-Low { background-color: #198754 !important; }
+        .header-bar { background: #2c3e50; color: white; padding: 20px 0; margin-bottom: 30px; }
     </style>
 </head>
 <body>
-    <nav class="navbar navbar-dark mb-4">
-        <div class="container">
-            <span class="navbar-brand mb-0 h1">NIVAARAN - Gov Dashboard</span>
-        </div>
-    </nav>
 
-    <div class="container">
-        <div class="table-container">
-            <h4 class="mb-4">Live Grievance Feed (AI Prioritized)</h4>
-            <table class="table table-hover">
-                <thead class="table-light">
-                    <tr>
-                        <th>Grievance Description</th>
-                        <th class="text-center">AI Priority</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for c in complaints %}
-                    <tr>
-                        <td width="60%">{{ c.text }}</td>
-                        <td class="text-center">
-                            <span class="badge badge-{{ c.priority }} p-2">
-                                {{ c.priority }}
-                            </span>
-                        </td>
-                        <td><span class="text-muted small">Assigned to Dept.</span></td>
-                    </tr>
-                    {% else %}
-                    <tr>
-                        <td colspan="3" class="text-center py-4">No data yet. Submit a complaint first!</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-            <div class="mt-4 text-center">
-                <a href="/" class="btn btn-outline-secondary btn-sm">Back to Citizen Portal</a>
+<div class="header-bar">
+    <div class="container d-flex justify-content-between">
+        <h2 class="m-0">NIVAARAN Gov Dashboard</h2>
+        <a href="/" class="btn btn-outline-light">Submit New Grievance</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="m-0">Live Grievance Feed</h4>
+                    <span class="text-muted small">AI-Powered Prioritization Active</span>
+                </div>
+                
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 70%;">Grievance Description</th>
+                            <th style="width: 15%;" class="text-center">Priority</th>
+                            <th style="width: 15%;" class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in complaints %}
+                        <tr>
+                            <td>{{ item.text }}</td>
+                            <td class="text-center">
+                                <span class="badge badge-{{ item.priority }} p-2 w-75">
+                                    {{ item.priority }}
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <button class="btn btn-sm btn-outline-secondary">Process</button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3" class="text-center text-muted py-5">
+                                <h5>No grievances submitted yet.</h5>
+                                <p>New reports will appear here automatically.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
+</div>
+
 </body>
 </html>
